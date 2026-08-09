@@ -1,7 +1,7 @@
 // Service worker for the Head & Neck Ultrasound Conference app.
 // Caches the app shell so it works offline and installs cleanly as a PWA.
 
-const CACHE_NAME = "hnus-conf-v2";
+const CACHE_NAME = "hnus-conf-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
