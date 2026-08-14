@@ -343,7 +343,7 @@ async function sendEmail(env, { to, subject, html }) {
       body: JSON.stringify({
         // Skift til jeres egen, verificerede afsenderadresse
         // (se backend-setup-guide.md, trin 5).
-        from: "HNUS Conference <test@din-verificerede-afsender.dk>",
+        from: "HNUS Conference <admin@hnuscourse.com>",
         to: [to],
         subject,
         html,
