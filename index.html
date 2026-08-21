@@ -911,18 +911,23 @@
     font-size: 13px; font-family: inherit; color: var(--rh-text);
   }
   .content-field input:focus, .content-field textarea:focus { border-color: var(--rh-blue); outline: none; }
+  .content-field-hint { font-size: 11px; color: var(--rh-muted); margin: -6px 0 12px; line-height: 1.5; }
 
-  .content-industry-row {
-    border: 2px solid var(--rh-border); border-radius: 8px; padding: 10px; margin-bottom: 8px;
+  .content-accordion-group-label {
+    font-size: 11px; font-weight: bold; color: var(--rh-muted); text-transform: uppercase;
+    letter-spacing: .04em; margin: 12px 0 6px;
   }
-  .content-industry-name {
-    width: 100%; padding: 7px 9px; border: 2px solid var(--rh-border); border-radius: 6px;
-    font-size: 12.5px; font-weight: bold; margin-bottom: 6px; font-family: inherit;
+  .content-accordion-item {
+    border: 2px solid var(--rh-border); border-radius: 8px; margin-bottom: 8px; overflow: hidden;
   }
-  .content-industry-row textarea {
-    width: 100%; padding: 7px 9px; border: 2px solid var(--rh-border); border-radius: 6px;
-    font-size: 12.5px; font-family: inherit;
+  .content-accordion-header {
+    display: flex; align-items: center; gap: 8px; padding: 11px 12px; cursor: pointer;
+    font-size: 13px; font-weight: bold; color: var(--rh-text); background: #fff;
   }
+  .content-accordion-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .content-accordion-title { flex: 1; }
+  .content-accordion-chevron { font-size: 10px; color: var(--rh-muted); }
+  .content-accordion-body { padding: 4px 12px 14px; background: var(--rh-gray); }
 
   .content-level-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
   .content-level-btn {
@@ -1231,7 +1236,10 @@ const INDUSTRY_STANDS = [
   { name: "Industry 10", desc: "xxx" },
 ];
 
-// Station descriptions now live in SITE_CONTENT.stationDesc — see the
+// Station rooms and instructions now live per-station in
+// SITE_CONTENT.stations[level][colorIdx] — baked into each built
+// schedule slot's `lokale`/`instructions` fields by buildSchedule() and
+// buildInstructorSchedule() above. See the admin content-loading block.
 // content-loading block near the top of this script.
 
 function renderIndustry(force) {
@@ -1317,6 +1325,7 @@ let editContentSubTab = "general"; // "general" | "schedule"
 let editScheduleLevel = "Basic";
 let editContentSaveStatus = "";
 let editContentSaveIsError = false;
+let editContentOpenItems = new Set(); // which accordion items (stations/industry) are expanded
 
 function renderEditContentPanel() {
   if (!editContentDraft) {
@@ -1377,25 +1386,75 @@ function renderEditGeneralHtml() {
       </div>
     </div>
 
-    <div class="content-section-label">Station description</div>
-    <div class="content-field">
-      <label>Shown on every hands-on station card</label>
-      <textarea rows="3" oninput="onEditStationDesc(this.value)">${escHtml(editContentDraft.stationDesc)}</textarea>
-    </div>
+    <div class="content-section-label">Hands-on stations</div>
+    <div class="content-field-hint">Room and instructions for each individual station — click one to open it.</div>
+    ${["Basic", "Advanced"].map(level => `
+      <div class="content-accordion-group-label">${level}</div>
+      ${editContentDraft.stations[level].map((s, i) => {
+        const key = "station:" + level + ":" + i;
+        const isOpen = editContentOpenItems.has(key);
+        const dotColor = COLORS[i].main;
+        return `
+          <div class="content-accordion-item">
+            <div class="content-accordion-header" onclick="toggleEditAccordion('${key}')">
+              <span class="content-accordion-dot" style="background:${dotColor};"></span>
+              <span class="content-accordion-title">${escHtml(s.color)} station</span>
+              <span class="content-accordion-chevron">${isOpen ? "▲" : "▼"}</span>
+            </div>
+            ${isOpen ? `
+              <div class="content-accordion-body">
+                <div class="content-field">
+                  <label>Room</label>
+                  <input type="text" value="${escHtml(s.room)}" oninput="onEditStation('${level}',${i},'room',this.value)">
+                </div>
+                <div class="content-field">
+                  <label>Instructions</label>
+                  <textarea rows="3" placeholder="Shown on this station's card" oninput="onEditStation('${level}',${i},'instructions',this.value)">${escHtml(s.instructions)}</textarea>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("")}
+    `).join("")}
 
     <div class="content-section-label">Industry stands</div>
-    ${editContentDraft.industry.map((s, i) => `
-      <div class="content-industry-row">
-        <input type="text" class="content-industry-name" value="${escHtml(s.name)}" oninput="onEditIndustry(${i}, 'name', this.value)">
-        <textarea rows="2" placeholder="Description" oninput="onEditIndustry(${i}, 'desc', this.value)">${escHtml(s.desc)}</textarea>
-      </div>
-    `).join("")}
+    ${editContentDraft.industry.map((s, i) => {
+      const key = "industry:" + i;
+      const isOpen = editContentOpenItems.has(key);
+      return `
+        <div class="content-accordion-item">
+          <div class="content-accordion-header" onclick="toggleEditAccordion('${key}')">
+            <span class="content-accordion-title">${escHtml(s.name)}</span>
+            <span class="content-accordion-chevron">${isOpen ? "▲" : "▼"}</span>
+          </div>
+          ${isOpen ? `
+            <div class="content-accordion-body">
+              <div class="content-field">
+                <label>Name</label>
+                <input type="text" value="${escHtml(s.name)}" oninput="onEditIndustry(${i}, 'name', this.value)">
+              </div>
+              <div class="content-field">
+                <label>Description</label>
+                <textarea rows="2" placeholder="Description" oninput="onEditIndustry(${i}, 'desc', this.value)">${escHtml(s.desc)}</textarea>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("")}
   `;
 }
 
 function onEditContact(key, val) { editContentDraft.contact[key] = val; }
-function onEditStationDesc(val) { editContentDraft.stationDesc = val; }
+function onEditStation(level, i, key, val) { editContentDraft.stations[level][i][key] = val; }
 function onEditIndustry(i, key, val) { editContentDraft.industry[i][key] = val; }
+
+function toggleEditAccordion(key) {
+  if (editContentOpenItems.has(key)) editContentOpenItems.delete(key);
+  else editContentOpenItems.add(key);
+  rerenderEditContentBody();
+}
 
 function renderEditScheduleHtml() {
   const data = editContentDraft.schedule[editScheduleLevel];
@@ -1474,6 +1533,7 @@ function resetEditContentState() {
   editScheduleLevel = "Basic";
   editContentSaveStatus = "";
   editContentSaveIsError = false;
+  editContentOpenItems = new Set();
 }
 
 function saveContentChanges() {
@@ -1637,12 +1697,14 @@ function buildSchedule(stationIndex, level, subStandIdx) {
     const colorIdx = (slotIdx + stationIndex) % 5;
     const col = COLORS[colorIdx];
     const roomIdx = colorIdx; // room is fixed per colour station
+    const stationInfo = SITE_CONTENT.stations[level][roomIdx];
     const baseStand = STANDS[level][roomIdx];
     return Object.assign({}, col, {
       tid:      slot.tid,
       date:     slot.date,
       block:    slot.block,
-      lokale:   ROOMS[level][roomIdx],
+      lokale:   stationInfo.room,
+      instructions: stationInfo.instructions,
       stand:    "Stand " + (subStandIdx + 1),
     });
   });
@@ -1677,11 +1739,13 @@ function buildInstructorSchedule(baseColorIdx, level) {
     if (slot.block !== lastBlock) { blockIdx++; lastBlock = slot.block; }
     const colorIdx = (baseColorIdx + blockIdx) % 5;
     const col = COLORS[colorIdx];
+    const stationInfo = SITE_CONTENT.stations[level][colorIdx];
     return Object.assign({}, col, {
       tid:    slot.tid,
       date:   slot.date,
       block:  slot.block,
-      lokale: ROOMS[level][colorIdx],
+      lokale: stationInfo.room,
+      instructions: stationInfo.instructions,
       stand:  "All stands at " + col.farve + " station",
     });
   });
@@ -2151,7 +2215,7 @@ function renderScheduleCards(container, schedule) {
           '<div class="detail-val" style="color:' + p.dark + ';">' + p.stand + '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="post-detail" style="border-color:' + p.border + ';">' + escHtml(SITE_CONTENT.stationDesc) + '</div>';
+      '<div class="post-detail" style="border-color:' + p.border + ';">' + escHtml(p.instructions) + '</div>';
     container.appendChild(card);
   });
 }
@@ -2212,7 +2276,7 @@ function renderScheduleAccordion(container, schedule) {
           '<div class="detail-val" style="color:' + p.dark + ';">' + p.stand + '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="post-detail" style="border-color:' + p.border + ';">' + escHtml(SITE_CONTENT.stationDesc) + '</div>';
+      '<div class="post-detail" style="border-color:' + p.border + ';">' + escHtml(p.instructions) + '</div>';
     currentBody.appendChild(card);
   });
 }
@@ -2496,7 +2560,10 @@ const DEFAULT_SITE_CONTENT = {
     techPhone: "",
     techEmail: "",
   },
-  stationDesc: "",
+  stations: {
+    Basic: COLORS.map((c, i) => ({ color: c.farve, room: ROOMS.Basic[i], instructions: "" })),
+    Advanced: COLORS.map((c, i) => ({ color: c.farve, room: ROOMS.Advanced[i], instructions: "" })),
+  },
   industry: [1,2,3,4,5,6,7,8,9,10].map(n => ({ name: "Industry " + n, desc: "" })),
   schedule: {
     Basic: Object.assign({ title: "Fundamental Course", subtitle: "EFSUMB level 1–2 — 18–19 June 2027" }, DEFAULT_SCHEDULE_CONTENT.Basic ? { days: DEFAULT_SCHEDULE_CONTENT.Basic } : {}),
@@ -2572,9 +2639,16 @@ function mergeSiteContent(defaults, saved) {
       days: savedLevel.days,
     };
   }
+  function mergeStations(defStations, savedStations) {
+    if (!savedStations || !Array.isArray(savedStations) || savedStations.length !== 5) return defStations;
+    return savedStations;
+  }
   return {
     contact: Object.assign({}, defaults.contact, saved.contact || {}),
-    stationDesc: typeof saved.stationDesc === "string" ? saved.stationDesc : defaults.stationDesc,
+    stations: {
+      Basic: mergeStations(defaults.stations.Basic, saved.stations && saved.stations.Basic),
+      Advanced: mergeStations(defaults.stations.Advanced, saved.stations && saved.stations.Advanced),
+    },
     industry: Array.isArray(saved.industry) && saved.industry.length === 10 ? saved.industry : defaults.industry,
     schedule: {
       Basic: mergeLevel(defaults.schedule.Basic, saved.schedule && saved.schedule.Basic),

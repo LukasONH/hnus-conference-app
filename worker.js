@@ -55,7 +55,7 @@ export default {
 // Bump this string yourself each time you deploy, so /debug can prove
 // which version of the code is actually live — helpful for confirming
 // wrangler deploy actually landed on the worker you think it did.
-const DEPLOY_MARKER = "2026-08-20-v3-content-editor";
+const DEPLOY_MARKER = "2026-08-21-v4-station-editor";
 
 const DEFAULT_DIST_CONFIG = {
   basicParticipants: 160,
@@ -180,7 +180,7 @@ async function handleUpdateContent(request, env) {
   // Light validation — trust the shape the editor sends, but make sure
   // the essentials are there so a malformed save can't corrupt the page
   // for everyone.
-  if (!content.contact || !content.schedule || !content.schedule.Basic || !content.schedule.Advanced || !Array.isArray(content.industry)) {
+  if (!content.contact || !content.stations || !content.stations.Basic || !content.stations.Advanced || !content.schedule || !content.schedule.Basic || !content.schedule.Advanced || !Array.isArray(content.industry)) {
     return json({ error: "Content is missing required sections" }, 400);
   }
 
