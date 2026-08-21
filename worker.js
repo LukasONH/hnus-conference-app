@@ -35,6 +35,12 @@ export default {
       if (url.pathname === "/admin/update-config" && request.method === "POST") {
         return await handleUpdateConfig(request, env);
       }
+      if (url.pathname === "/content" && request.method === "GET") {
+        return await handleGetContent(env);
+      }
+      if (url.pathname === "/admin/update-content" && request.method === "POST") {
+        return await handleUpdateContent(request, env);
+      }
     } catch (err) {
       return json({ error: "Server error", detail: String(err) }, 500);
     }
@@ -49,7 +55,7 @@ export default {
 // Bump this string yourself each time you deploy, so /debug can prove
 // which version of the code is actually live — helpful for confirming
 // wrangler deploy actually landed on the worker you think it did.
-const DEPLOY_MARKER = "2026-08-15-v2-sender-fixed";
+const DEPLOY_MARKER = "2026-08-20-v3-content-editor";
 
 const DEFAULT_DIST_CONFIG = {
   basicParticipants: 160,
@@ -143,6 +149,43 @@ async function handleUpdateConfig(request, env) {
   };
   await env.HNUS_KV.put("config:distribution", JSON.stringify(newConfig));
   return json({ ok: true, config: newConfig });
+}
+
+// ── /content — public read of all editable site content (contact info,
+// station description, industry stands, and the full programme schedule)
+async function handleGetContent(env) {
+  const stored = await env.HNUS_KV.get("content:site");
+  if (!stored) return json({ error: "No content saved yet" }, 404);
+  try {
+    return json(JSON.parse(stored));
+  } catch (e) {
+    return json({ error: "Stored content is corrupted" }, 500);
+  }
+}
+
+// ── /admin/update-content — save the whole content blob (admin-gated) ─
+async function handleUpdateContent(request, env) {
+  const body = await safeJson(request);
+  const { adminNr, content } = body || {};
+
+  const currentConfig = await getDistConfig(env);
+  const currentRanges = computeRanges(currentConfig);
+  if (!adminNr || Number(adminNr) < currentRanges.adminStart || Number(adminNr) > currentRanges.adminEnd) {
+    return json({ error: "Invalid admin number" }, 403);
+  }
+
+  if (!content || typeof content !== "object") {
+    return json({ error: "Missing content" }, 400);
+  }
+  // Light validation — trust the shape the editor sends, but make sure
+  // the essentials are there so a malformed save can't corrupt the page
+  // for everyone.
+  if (!content.contact || !content.schedule || !content.schedule.Basic || !content.schedule.Advanced || !Array.isArray(content.industry)) {
+    return json({ error: "Content is missing required sections" }, 400);
+  }
+
+  await env.HNUS_KV.put("content:site", JSON.stringify(content));
+  return json({ ok: true });
 }
 
 // ── Answer key — edit and extend this list as the test grows ───────

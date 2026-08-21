@@ -889,6 +889,97 @@
     width: 100%; padding: 8px 10px; border: 2px solid var(--rh-border); border-radius: 8px;
     font-size: 13.5px;
   }
+
+  /* ── Admin content editor ─────────────────────────────────────────── */
+  .content-editor-tabs { display: flex; border-bottom: 2px solid var(--rh-border); margin-bottom: 16px; }
+  .content-editor-tab {
+    flex: 1; text-align: center; padding: 10px 6px; font-size: 12.5px; font-weight: bold;
+    color: var(--rh-muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px;
+  }
+  .content-editor-tab.active { color: var(--rh-blue); border-bottom-color: var(--rh-blue); }
+
+  .content-section-label {
+    font-size: 11px; font-weight: bold; color: var(--rh-blue); text-transform: uppercase;
+    letter-spacing: .05em; margin: 18px 0 10px;
+  }
+  .content-section-label:first-child { margin-top: 0; }
+  .content-field-row { display: flex; gap: 10px; }
+  .content-field { flex: 1; margin-bottom: 12px; }
+  .content-field label { display: block; font-size: 11.5px; font-weight: bold; color: var(--rh-muted); margin-bottom: 5px; }
+  .content-field input, .content-field textarea {
+    width: 100%; padding: 9px 11px; border: 2px solid var(--rh-border); border-radius: 8px;
+    font-size: 13px; font-family: inherit; color: var(--rh-text);
+  }
+  .content-field input:focus, .content-field textarea:focus { border-color: var(--rh-blue); outline: none; }
+
+  .content-industry-row {
+    border: 2px solid var(--rh-border); border-radius: 8px; padding: 10px; margin-bottom: 8px;
+  }
+  .content-industry-name {
+    width: 100%; padding: 7px 9px; border: 2px solid var(--rh-border); border-radius: 6px;
+    font-size: 12.5px; font-weight: bold; margin-bottom: 6px; font-family: inherit;
+  }
+  .content-industry-row textarea {
+    width: 100%; padding: 7px 9px; border: 2px solid var(--rh-border); border-radius: 6px;
+    font-size: 12.5px; font-family: inherit;
+  }
+
+  .content-level-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+  .content-level-btn {
+    flex: 1; text-align: center; padding: 9px; border: 2px solid var(--rh-border); border-radius: 8px;
+    font-size: 12.5px; font-weight: bold; color: var(--rh-muted); cursor: pointer; background: #fff;
+  }
+  .content-level-btn.active { border-color: var(--rh-blue); background: var(--rh-blue-light); color: var(--rh-blue); }
+
+  .content-day-block {
+    border: 2px solid var(--rh-border); border-radius: 10px; padding: 12px; margin-bottom: 14px;
+  }
+  .content-day-header-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .content-day-name {
+    flex: 1; padding: 8px 10px; border: 2px solid var(--rh-border); border-radius: 7px;
+    font-size: 13px; font-weight: bold; font-family: inherit;
+  }
+  .content-remove-day-btn {
+    font-size: 11px; padding: 7px 9px; border: none; border-radius: 6px;
+    background: #FBECEA; color: var(--rh-red); font-weight: bold; cursor: pointer; white-space: nowrap;
+  }
+
+  .content-row-edit {
+    display: grid; grid-template-columns: 64px 1fr; gap: 6px; margin-bottom: 6px;
+    padding: 8px; background: var(--rh-gray); border-radius: 7px;
+  }
+  .content-row-time, .content-row-title, .content-row-sub {
+    padding: 7px 8px; border: 2px solid var(--rh-border); border-radius: 6px;
+    font-size: 12.5px; font-family: inherit;
+  }
+  .content-row-title, .content-row-sub { grid-column: 2; }
+  .content-row-break {
+    grid-column: 1 / 3; display: flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--rh-muted);
+  }
+  .content-row-break input { accent-color: var(--rh-blue); }
+  .content-remove-row-btn {
+    grid-column: 1 / 3; justify-self: end;
+    font-size: 10.5px; padding: 4px 8px; border: none; border-radius: 6px;
+    background: #FBECEA; color: var(--rh-red); font-weight: bold; cursor: pointer;
+  }
+  .content-add-row-btn {
+    width: 100%; padding: 8px; border: 2px dashed var(--rh-border); border-radius: 7px;
+    background: #fff; color: var(--rh-blue); font-size: 12px; font-weight: bold; cursor: pointer;
+  }
+  .content-add-day-btn {
+    width: 100%; padding: 11px; border: 2px dashed var(--rh-border); border-radius: 9px;
+    background: var(--rh-gray); color: var(--rh-blue); font-size: 13px; font-weight: bold; cursor: pointer;
+  }
+
+  .content-save-btn {
+    width: 100%; margin-top: 18px; padding: 13px; border: none; border-radius: 9px;
+    font-size: 14px; font-weight: bold; background: var(--rh-blue); color: #fff; cursor: pointer;
+  }
+  .content-save-btn:hover { background: #003a68; }
+  .content-save-status { font-size: 12px; text-align: center; margin-top: 8px; color: var(--rh-muted); }
+  .content-save-status.error { color: var(--rh-red); }
+  .content-save-status.ok { color: var(--rh-green, #1E7A3D); }
 </style>
 </head>
 <body>
@@ -963,6 +1054,10 @@
     <div class="nav-tab" id="evalTab" onclick="showPanel('eval', this)" style="display:none;">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
       Evaluate
+    </div>
+    <div class="nav-tab" id="editContentTab" onclick="showPanel('editcontent', this)" style="display:none;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+      Edit Content
     </div>
     <div class="nav-tab" onclick="showPanel('kontakt', this)">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.07 11a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3 .18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 7.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -1046,328 +1141,20 @@
       <div class="level-tab" onclick="setSchedNiveau('Advanced', this)">Advanced</div>
     </div>
 
-    <!-- ── BASIC SCHEDULE ── -->
     <div id="sched-basic">
-    <div class="schedule-panel">
-      <h2>Fundamental Course</h2>
-      <p class="sched-sub">EFSUMB level 1–2 &mdash; 18–19 June 2027</p>
-
-      <div class="sched-day">
-        <div class="sched-day-header">Thursday 18th June</div>
-        <div class="sched-row break">
-          <div class="sched-time">07:45</div>
-          <div class="sched-content">Registration and coffee<span>Holst Auditorium</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">08:10</div>
-          <div class="sched-content"><strong>Introduction</strong></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">08:30</div>
-          <div class="sched-content"><strong>Essential and Extended Applications of HNUS</strong><span>Lisa Orloff</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">09:00</div>
-          <div class="sched-content">Coffee break</div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">09:10</div>
-          <div class="sched-content"><strong>Head and Neck US Anatomy</strong><span>Andrew McQueen</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">09:40</div>
-          <div class="sched-content"><strong>US Physics and Image Artifacts</strong><span>Fatemeh Makouei</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">10:00</div>
-          <div class="sched-content"><strong>Knobology and systematic US exam — live demo</strong><span>Tim Beale</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">10:30</div>
-          <div class="sched-content"><strong>Hands-on (FHO1)</strong><span>Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">12:30</div>
-          <div class="sched-content">Lunch<span>In front of Holst Auditorium</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">13:15</div>
-          <div class="sched-content"><strong>Oral cavity, oropharynx and larynx</strong><span>Merry E. Sebelik</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">13:45</div>
-          <div class="sched-content"><strong>Thyroid ultrasound</strong><span>Gitte Hvilsom</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">14:15</div>
-          <div class="sched-content"><strong>Salivary glands</strong><span>Rose Ngu</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">14:45</div>
-          <div class="sched-content">Coffee break</div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">15:15</div>
-          <div class="sched-content"><strong>Lymph nodes</strong><span>Julian Künzel</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">15:45</div>
-          <div class="sched-content"><strong>Lumps and bumps</strong><span>Anders Rørbæk</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">16:15</div>
-          <div class="sched-content">Break</div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">16:30</div>
-          <div class="sched-content"><strong>Hands-on (FHO2)</strong><span>Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">19:00</div>
-          <div class="sched-content">Course Dinner<span>Påfuglen, Tivoli Garden, Vesterbrogade 3</span></div>
-        </div>
+      <div class="schedule-panel">
+        <h2 id="schedBasicTitle"></h2>
+        <p class="sched-sub" id="schedBasicSubtitle"></p>
+        <div id="schedBasicDays"></div>
       </div>
-
-      <div class="sched-day">
-        <div class="sched-day-header">Friday 19th June</div>
-        <div class="sched-row break">
-          <div class="sched-time">07:45</div>
-          <div class="sched-content">Coffee and croissant<span>Holst Auditorium</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">08:15</div>
-          <div class="sched-content"><strong>Multiparametric ultrasound and AI</strong><span>Andrew McQueen</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">08:45</div>
-          <div class="sched-content"><strong>Parathyroid</strong><span>Merry E. Sebelik</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">09:00</div>
-          <div class="sched-content"><strong>Pre- and perioperative US</strong><span>Jacob Melchiors</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">09:30</div>
-          <div class="sched-content">Coffee break</div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">09:45</div>
-          <div class="sched-content"><strong>Fine needle and core needle biopsies</strong><span>Tim Beale</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">10:15</div>
-          <div class="sched-content"><strong>RFA and minimal invasive treatments</strong><span>Lisa Orloff</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">10:45</div>
-          <div class="sched-content"><strong>Recap – systematic HNUS</strong><span>Anders Hammerstrøm</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">11:15</div>
-          <div class="sched-content">Break</div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">11:30</div>
-          <div class="sched-content"><strong>Hands-on (FHO3)</strong><span>Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b — incl. US-guided interventions</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">12:40</div>
-          <div class="sched-content">Lunch<span>In front of Holst Auditorium</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">13:20</div>
-          <div class="sched-content"><strong>Hands-on (FHO4)</strong><span>Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b — incl. US-guided interventions</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">14:30</div>
-          <div class="sched-content"><strong>Round Table: How to set up a head and neck ultrasound practice</strong><span>Chair: Mathias von Beckerath &mdash; Holst Auditorium</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">15:00</div>
-          <div class="sched-content"><strong>Ultrasound in resource-limited settings</strong><span>Merry E. Sebelik &mdash; Einer Lundgaard Auditorium</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">15:15</div>
-          <div class="sched-content">Quiz winners and goodbye</div>
-        </div>
-      </div>
-    </div>
     </div><!-- end #sched-basic -->
 
-    <!-- ── ADVANCED SCHEDULE ── -->
     <div id="sched-advanced" style="display:none;">
-    <div class="schedule-panel">
-      <h2>Advanced Course</h2>
-      <p class="sched-sub">EFSUMB level 2–3 &mdash; 18–19 June 2027</p>
-
-      <div class="sched-day">
-        <div class="sched-day-header">Thursday 18th June</div>
-        <div class="sched-row break">
-          <div class="sched-time">07:45</div>
-          <div class="sched-content">Registration and coffee<span>Holst Auditorium</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">08:10</div>
-          <div class="sched-content"><strong>Introduction</strong></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">08:30</div>
-          <div class="sched-content"><strong>Essential and Extended Applications of HNUS</strong><span>Lisa Orloff</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">09:00</div>
-          <div class="sched-content">Break out in different rooms<span>Lecture (AL1) at Nielsine Nielsen Auditorium</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">09:10</div>
-          <div class="sched-content"><strong>Doppler, microflow imaging, and contrast-enhanced US</strong><span>Julian Künzel</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">09:40</div>
-          <div class="sched-content"><strong>Elastography</strong><span>Gitta Madani</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">10:00</div>
-          <div class="sched-content"><strong>Artificial intelligence</strong><span>Andrew McQueen</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">10:20</div>
-          <div class="sched-content">Break<span>Lecture (AL2) at Nielsine Nielsen Auditorium</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">10:40</div>
-          <div class="sched-content"><strong>Oral cavity and oropharynx</strong><span>Gitta Madani</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">11:10</div>
-          <div class="sched-content"><strong>Ultrasound Evaluation of Swallowing</strong><span>Joa Ma</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">11:30</div>
-          <div class="sched-content"><strong>Larynx</strong><span>Tim Beale</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">11:50</div>
-          <div class="sched-content"><strong>Carotid ultrasound</strong><span>Sannia Sjöstedt</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">12:05</div>
-          <div class="sched-content"><strong>Parathyroid</strong><span>Sanne Høxbroe</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">12:20</div>
-          <div class="sched-content">Lunch<span>In front of Holst Auditorium</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">13:00</div>
-          <div class="sched-content"><strong>Hands-on (AHO1)</strong><span>Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">14:30</div>
-          <div class="sched-content">Coffee break</div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">15:00</div>
-          <div class="sched-content"><strong>Hands-on (AHO2)</strong><span>Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">16:30</div>
-          <div class="sched-content">Lecture (AL3) at Nielsine Nielsen Auditorium</div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">16:30</div>
-          <div class="sched-content"><strong>RFA and MWA of benign thyroid nodules</strong><span>Leonardo Rangel</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">17:15</div>
-          <div class="sched-content"><strong>Ablation of malignant thyroid nodules</strong><span>Lars Rolighed</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">17:45</div>
-          <div class="sched-content"><strong>Ethanol ablation</strong><span>Christoffer Holst Hahn</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">19:00</div>
-          <div class="sched-content">Course Dinner<span>Påfuglen, Tivoli Garden, Vesterbrogade 3</span></div>
-        </div>
+      <div class="schedule-panel">
+        <h2 id="schedAdvancedTitle"></h2>
+        <p class="sched-sub" id="schedAdvancedSubtitle"></p>
+        <div id="schedAdvancedDays"></div>
       </div>
-
-      <div class="sched-day">
-        <div class="sched-day-header">Friday 19th June</div>
-        <div class="sched-row break">
-          <div class="sched-time">07:45</div>
-          <div class="sched-content">Coffee and croissant<span>Holst Auditorium</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">08:15</div>
-          <div class="sched-content">Lecture (AL4) at Nielsine Nielsen Auditorium</div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">08:15</div>
-          <div class="sched-content"><strong>Core needle biopsies</strong><span>Tim Beale</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">08:30</div>
-          <div class="sched-content"><strong>Live demonstration of RFA procedure (video)</strong><span>Christoffer Holst Hahn &amp; Mikkel Kaltoft</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">09:00</div>
-          <div class="sched-content"><strong>Hands-on (AHO3)</strong><span>Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">11:30</div>
-          <div class="sched-content">Nielsine Nielsen Auditorium</div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">11:30</div>
-          <div class="sched-content"><strong>Salivary glands</strong><span>Rose Ngu</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">12:00</div>
-          <div class="sched-content"><strong>Lymph nodes</strong><span>Julian Künzel</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">12:30</div>
-          <div class="sched-content">Lunch<span>In front of Holst Auditorium</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">13:10</div>
-          <div class="sched-content">Lecture (AL5) at Nielsine Nielsen Auditorium</div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">13:10</div>
-          <div class="sched-content"><strong>Pediatric and vascular malformation</strong><span>Mikkel Kaltoft</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">13:30</div>
-          <div class="sched-content"><strong>Transoral US</strong><span>Thomas Kjærgaard</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">13:45</div>
-          <div class="sched-content"><strong>Pre- and perioperative US</strong><span>Jacob Melchior</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">14:15</div>
-          <div class="sched-content"><strong>Mapping the perforators in free flap planning</strong><span>Ewa Migacz</span></div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">14:30</div>
-          <div class="sched-content"><strong>3D Ultrasound</strong><span>Fatemeh Makouei</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">14:45</div>
-          <div class="sched-content">Coffee break</div>
-        </div>
-        <div class="sched-row">
-          <div class="sched-time">15:00</div>
-          <div class="sched-content"><strong>Ultrasound in resource-limited settings</strong><span>Merry E. Sebelik</span></div>
-        </div>
-        <div class="sched-row break">
-          <div class="sched-time">15:15</div>
-          <div class="sched-content">Quiz winners and goodbye</div>
-        </div>
-      </div>
-    </div>
     </div><!-- end #sched-advanced -->
 
   </div>
@@ -1377,30 +1164,7 @@
     <div class="contact-panel">
       <h2>Contact</h2>
       <p class="contact-sub">Reach out to the course organisers if you have any questions.</p>
-
-      <div class="contact-card">
-        <div class="contact-card-name">Course Coordinator</div>
-        <div class="contact-item">
-          <span class="contact-icon">📞</span>
-          <a href="tel:xxx">xxx</a>
-        </div>
-        <div class="contact-item">
-          <span class="contact-icon">✉️</span>
-          <a href="mailto:xxx">xxx</a>
-        </div>
-      </div>
-
-      <div class="contact-card">
-        <div class="contact-card-name">Technical Support</div>
-        <div class="contact-item">
-          <span class="contact-icon">📞</span>
-          <a href="tel:xxx">xxx</a>
-        </div>
-        <div class="contact-item">
-          <span class="contact-icon">✉️</span>
-          <a href="mailto:xxx">xxx</a>
-        </div>
-      </div>
+      <div id="contactCards"></div>
     </div>
   </div>
 
@@ -1421,6 +1185,11 @@
   <!-- PANEL: Evaluate -->
   <div class="panel" id="panel-eval">
     <div id="evalPanel"></div>
+  </div>
+
+  <!-- PANEL: Edit Content (Admin only) -->
+  <div class="panel" id="panel-editcontent">
+    <div id="editContentPanel"></div>
   </div>
 
   </div><!-- end .panel-scroll -->
@@ -1462,25 +1231,286 @@ const INDUSTRY_STANDS = [
   { name: "Industry 10", desc: "xxx" },
 ];
 
-// ── Station descriptions (xxx placeholder) ────────────────────────────
-const STATION_DESC = "xxx";
+// Station descriptions now live in SITE_CONTENT.stationDesc — see the
+// content-loading block near the top of this script.
 
-function renderIndustry() {
+function renderIndustry(force) {
   const grid = document.getElementById("industryGrid");
-  if (grid.childElementCount > 0) return;
-  grid.innerHTML = INDUSTRY_STANDS.map(function(s, i) {
+  if (!force && grid.childElementCount > 0) return;
+  grid.innerHTML = SITE_CONTENT.industry.map(function(s, i) {
     return '<div class="industry-card" id="icard-' + i + '" onclick="toggleIndustryCard(' + i + ')">' +
       '<div class="industry-card-header">' +
-        '<span>' + s.name + '</span>' +
+        '<span>' + escHtml(s.name) + '</span>' +
         '<span class="chevron">▼</span>' +
       '</div>' +
-      '<div class="industry-card-body">' + s.desc + '</div>' +
+      '<div class="industry-card-body">' + escHtml(s.desc) + '</div>' +
     '</div>';
   }).join('');
 }
 
 function toggleIndustryCard(i) {
   document.getElementById("icard-" + i).classList.toggle("open");
+}
+
+function renderContactPanel() {
+  const el = document.getElementById("contactCards");
+  if (!el) return;
+  const c = SITE_CONTENT.contact;
+  el.innerHTML = `
+    <div class="contact-card">
+      <div class="contact-card-name">Course Coordinator</div>
+      <div class="contact-item">
+        <span class="contact-icon">📞</span>
+        <a href="tel:${escHtml(c.coordinatorPhone)}">${escHtml(c.coordinatorPhone || "—")}</a>
+      </div>
+      <div class="contact-item">
+        <span class="contact-icon">✉️</span>
+        <a href="mailto:${escHtml(c.coordinatorEmail)}">${escHtml(c.coordinatorEmail || "—")}</a>
+      </div>
+    </div>
+
+    <div class="contact-card">
+      <div class="contact-card-name">Technical Support</div>
+      <div class="contact-item">
+        <span class="contact-icon">📞</span>
+        <a href="tel:${escHtml(c.techPhone)}">${escHtml(c.techPhone || "—")}</a>
+      </div>
+      <div class="contact-item">
+        <span class="contact-icon">✉️</span>
+        <a href="mailto:${escHtml(c.techEmail)}">${escHtml(c.techEmail || "—")}</a>
+      </div>
+    </div>
+  `;
+}
+
+// Renders the read-only Schedule tab (participant/instructor view) from
+// SITE_CONTENT.schedule. Called on load, and again whenever an admin
+// saves changes in the content editor.
+function renderScheduleFromContent(level) {
+  const data = SITE_CONTENT.schedule[level];
+  if (!data) return;
+  const idPrefix = "sched" + level;
+  const titleEl = document.getElementById(idPrefix + "Title");
+  const subtitleEl = document.getElementById(idPrefix + "Subtitle");
+  const daysEl = document.getElementById(idPrefix + "Days");
+  if (!titleEl || !daysEl) return;
+
+  titleEl.textContent = data.title;
+  subtitleEl.textContent = data.subtitle;
+
+  daysEl.innerHTML = data.days.map(day => `
+    <div class="sched-day">
+      <div class="sched-day-header">${escHtml(day.day)}</div>
+      ${day.rows.map(row => `
+        <div class="sched-row${row.isBreak ? " break" : ""}">
+          <div class="sched-time">${escHtml(row.time)}</div>
+          <div class="sched-content">${row.isBreak ? escHtml(row.title) : "<strong>" + escHtml(row.title) + "</strong>"}${row.sub ? "<span>" + escHtml(row.sub) + "</span>" : ""}</div>
+        </div>
+      `).join("")}
+    </div>
+  `).join("");
+}
+
+// ── Admin content editor ──────────────────────────────────────────────
+let editContentDraft = null;      // deep working copy of SITE_CONTENT
+let editContentSubTab = "general"; // "general" | "schedule"
+let editScheduleLevel = "Basic";
+let editContentSaveStatus = "";
+let editContentSaveIsError = false;
+
+function renderEditContentPanel() {
+  if (!editContentDraft) {
+    editContentDraft = JSON.parse(JSON.stringify(SITE_CONTENT));
+  }
+  const el = document.getElementById("editContentPanel");
+  if (!el) return;
+
+  el.innerHTML = `
+    <div class="content-editor-tabs">
+      <div class="content-editor-tab ${editContentSubTab === 'general' ? 'active' : ''}" onclick="switchEditContentSubTab('general')">General</div>
+      <div class="content-editor-tab ${editContentSubTab === 'schedule' ? 'active' : ''}" onclick="switchEditContentSubTab('schedule')">Schedule</div>
+    </div>
+    <div id="editContentBody"></div>
+    <button class="content-save-btn" onclick="saveContentChanges()">Save content</button>
+    <div class="content-save-status ${editContentSaveIsError ? 'error' : 'ok'}">${escHtml(editContentSaveStatus)}</div>
+  `;
+  renderEditContentBody();
+}
+
+function switchEditContentSubTab(tab) {
+  editContentSubTab = tab;
+  renderEditContentPanel();
+}
+
+function renderEditContentBody() {
+  const el = document.getElementById("editContentBody");
+  if (!el) return;
+  el.innerHTML = editContentSubTab === "general" ? renderEditGeneralHtml() : renderEditScheduleHtml();
+}
+
+function rerenderEditContentBody() {
+  setHtmlPreservingFocus(document.getElementById("editContentBody"), editContentSubTab === "general" ? renderEditGeneralHtml() : renderEditScheduleHtml());
+}
+
+function renderEditGeneralHtml() {
+  const c = editContentDraft.contact;
+  return `
+    <div class="content-section-label">Contact</div>
+    <div class="content-field-row">
+      <div class="content-field">
+        <label>Course Coordinator — phone</label>
+        <input type="text" value="${escHtml(c.coordinatorPhone)}" oninput="onEditContact('coordinatorPhone', this.value)">
+      </div>
+      <div class="content-field">
+        <label>Course Coordinator — email</label>
+        <input type="text" value="${escHtml(c.coordinatorEmail)}" oninput="onEditContact('coordinatorEmail', this.value)">
+      </div>
+    </div>
+    <div class="content-field-row">
+      <div class="content-field">
+        <label>Technical Support — phone</label>
+        <input type="text" value="${escHtml(c.techPhone)}" oninput="onEditContact('techPhone', this.value)">
+      </div>
+      <div class="content-field">
+        <label>Technical Support — email</label>
+        <input type="text" value="${escHtml(c.techEmail)}" oninput="onEditContact('techEmail', this.value)">
+      </div>
+    </div>
+
+    <div class="content-section-label">Station description</div>
+    <div class="content-field">
+      <label>Shown on every hands-on station card</label>
+      <textarea rows="3" oninput="onEditStationDesc(this.value)">${escHtml(editContentDraft.stationDesc)}</textarea>
+    </div>
+
+    <div class="content-section-label">Industry stands</div>
+    ${editContentDraft.industry.map((s, i) => `
+      <div class="content-industry-row">
+        <input type="text" class="content-industry-name" value="${escHtml(s.name)}" oninput="onEditIndustry(${i}, 'name', this.value)">
+        <textarea rows="2" placeholder="Description" oninput="onEditIndustry(${i}, 'desc', this.value)">${escHtml(s.desc)}</textarea>
+      </div>
+    `).join("")}
+  `;
+}
+
+function onEditContact(key, val) { editContentDraft.contact[key] = val; }
+function onEditStationDesc(val) { editContentDraft.stationDesc = val; }
+function onEditIndustry(i, key, val) { editContentDraft.industry[i][key] = val; }
+
+function renderEditScheduleHtml() {
+  const data = editContentDraft.schedule[editScheduleLevel];
+  return `
+    <div class="content-level-toggle">
+      <div class="content-level-btn ${editScheduleLevel === 'Basic' ? 'active' : ''}" onclick="switchEditScheduleLevel('Basic')">Basic</div>
+      <div class="content-level-btn ${editScheduleLevel === 'Advanced' ? 'active' : ''}" onclick="switchEditScheduleLevel('Advanced')">Advanced</div>
+    </div>
+
+    <div class="content-field-row">
+      <div class="content-field">
+        <label>Course title</label>
+        <input type="text" value="${escHtml(data.title)}" oninput="onEditScheduleMeta('title', this.value)">
+      </div>
+      <div class="content-field">
+        <label>Subtitle</label>
+        <input type="text" value="${escHtml(data.subtitle)}" oninput="onEditScheduleMeta('subtitle', this.value)">
+      </div>
+    </div>
+
+    ${data.days.map((day, di) => `
+      <div class="content-day-block">
+        <div class="content-day-header-row">
+          <input type="text" class="content-day-name" value="${escHtml(day.day)}" oninput="onEditDayName(${di}, this.value)">
+          <button class="content-remove-day-btn" onclick="removeScheduleDay(${di})" title="Remove this day">✕ Remove day</button>
+        </div>
+        ${day.rows.map((row, ri) => `
+          <div class="content-row-edit">
+            <input type="text" class="content-row-time" placeholder="HH:MM" value="${escHtml(row.time)}" oninput="onEditRow(${di},${ri},'time',this.value)">
+            <input type="text" class="content-row-title" placeholder="Title" value="${escHtml(row.title)}" oninput="onEditRow(${di},${ri},'title',this.value)">
+            <input type="text" class="content-row-sub" placeholder="Speaker / location (optional)" value="${escHtml(row.sub)}" oninput="onEditRow(${di},${ri},'sub',this.value)">
+            <label class="content-row-break"><input type="checkbox" ${row.isBreak ? "checked" : ""} onchange="onEditRow(${di},${ri},'isBreak',this.checked)"> Break/meal</label>
+            <button class="content-remove-row-btn" onclick="removeScheduleRow(${di},${ri})" title="Remove this entry">✕</button>
+          </div>
+        `).join("")}
+        <button class="content-add-row-btn" onclick="addScheduleRow(${di})">+ Add entry to this day</button>
+      </div>
+    `).join("")}
+    <button class="content-add-day-btn" onclick="addScheduleDay()">+ Add day</button>
+  `;
+}
+
+function switchEditScheduleLevel(level) {
+  editScheduleLevel = level;
+  rerenderEditContentBody();
+}
+
+function onEditScheduleMeta(key, val) { editContentDraft.schedule[editScheduleLevel][key] = val; }
+function onEditDayName(di, val) { editContentDraft.schedule[editScheduleLevel].days[di].day = val; }
+function onEditRow(di, ri, key, val) {
+  editContentDraft.schedule[editScheduleLevel].days[di].rows[ri][key] = val;
+  if (key === "isBreak") rerenderEditContentBody(); // checkbox has no risk of losing focus, but keep state visibly in sync
+}
+
+function addScheduleRow(di) {
+  editContentDraft.schedule[editScheduleLevel].days[di].rows.push({ time: "", title: "", sub: "", isBreak: false });
+  rerenderEditContentBody();
+}
+function removeScheduleRow(di, ri) {
+  editContentDraft.schedule[editScheduleLevel].days[di].rows.splice(ri, 1);
+  rerenderEditContentBody();
+}
+function addScheduleDay() {
+  editContentDraft.schedule[editScheduleLevel].days.push({ day: "New day", rows: [] });
+  rerenderEditContentBody();
+}
+function removeScheduleDay(di) {
+  if (!confirm("Remove this whole day, including all its entries?")) return;
+  editContentDraft.schedule[editScheduleLevel].days.splice(di, 1);
+  rerenderEditContentBody();
+}
+
+function resetEditContentState() {
+  editContentDraft = null;
+  editContentSubTab = "general";
+  editScheduleLevel = "Basic";
+  editContentSaveStatus = "";
+  editContentSaveIsError = false;
+}
+
+function saveContentChanges() {
+  editContentSaveStatus = "Saving…";
+  editContentSaveIsError = false;
+  const statusEl = document.querySelector(".content-save-status");
+  if (statusEl) { statusEl.textContent = editContentSaveStatus; statusEl.classList.remove("error"); }
+
+  if (!TEST_WORKER_URL) {
+    console.log("Simulated content save (TEST_WORKER_URL is not set yet):", editContentDraft);
+    SITE_CONTENT = JSON.parse(JSON.stringify(editContentDraft));
+    renderAllContent();
+    editContentSaveStatus = "Saved locally (simulated — no backend connected).";
+    editContentSaveIsError = false;
+    renderEditContentPanel();
+    return;
+  }
+
+  fetch(`${TEST_WORKER_URL}/admin/update-content`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ adminNr: currentNr, content: editContentDraft }),
+  })
+    .then(async (res) => {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ("Server error (" + res.status + ")"));
+      SITE_CONTENT = JSON.parse(JSON.stringify(editContentDraft));
+      renderAllContent();
+      editContentSaveStatus = "Saved — everyone will see the update the next time they open the app.";
+      editContentSaveIsError = false;
+      renderEditContentPanel();
+    })
+    .catch((err) => {
+      editContentSaveStatus = "Couldn't save: " + err.message;
+      editContentSaveIsError = true;
+      renderEditContentPanel();
+    });
 }
 
 function togglePostCard(el) {
@@ -1751,8 +1781,10 @@ function doLogin() {
 
   document.getElementById("testTab").style.display = (info.role === "Participant") ? "" : "none";
   document.getElementById("evalTab").style.display = (info.role === "Instructor") ? "" : "none";
+  document.getElementById("editContentTab").style.display = (info.role === "Admin") ? "" : "none";
   resetTestState();
   resetEvalState();
+  resetEditContentState();
 
   const schedTabs = document.getElementById("schedLevelTabs");
 
@@ -1794,12 +1826,13 @@ function goBackToLogin() {
   document.getElementById("adminSearch").style.display = "none";
   // Reset schedule tabs
   document.getElementById("schedLevelTabs").style.display = "none";
-  // Reset test/evaluate tabs
+  // Reset test/evaluate/editcontent tabs
   document.getElementById("testTab").style.display = "none";
   document.getElementById("evalTab").style.display = "none";
+  document.getElementById("editContentTab").style.display = "none";
   resetTestState();
   resetEvalState();
-  // Go back to programme tab
+  resetEditContentState();
   showPanel('tidsplan', document.getElementById("scheduleTab"));
 }
 
@@ -2118,7 +2151,7 @@ function renderScheduleCards(container, schedule) {
           '<div class="detail-val" style="color:' + p.dark + ';">' + p.stand + '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="post-detail" style="border-color:' + p.border + ';">' + STATION_DESC + '</div>';
+      '<div class="post-detail" style="border-color:' + p.border + ';">' + escHtml(SITE_CONTENT.stationDesc) + '</div>';
     container.appendChild(card);
   });
 }
@@ -2179,7 +2212,7 @@ function renderScheduleAccordion(container, schedule) {
           '<div class="detail-val" style="color:' + p.dark + ';">' + p.stand + '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="post-detail" style="border-color:' + p.border + ';">' + STATION_DESC + '</div>';
+      '<div class="post-detail" style="border-color:' + p.border + ';">' + escHtml(SITE_CONTENT.stationDesc) + '</div>';
     currentBody.appendChild(card);
   });
 }
@@ -2262,6 +2295,7 @@ function showPanel(id, el) {
   if (id === "industry") renderIndustry();
   if (id === "test") renderTest();
   if (id === "eval") renderEval();
+  if (id === "editcontent") renderEditContentPanel();
 }
 
 function escHtml(str) {
@@ -2283,6 +2317,194 @@ const TEST_QUESTIONS = [1,2,3,4,5,6].map(n => ({
 // (backend-setup-guide.md).
 // Example: "https://hnus-worker.your-cloudflare-name.workers.dev"
 const TEST_WORKER_URL = "https://hnus-worker.lukaskvisgaard.workers.dev";
+
+// Replaces an element's HTML while preserving focus and cursor position in
+// whichever input the admin is currently typing in. Without this, every
+// re-render recreates the DOM from scratch and the browser drops focus —
+// which looks like "I can only type one letter before I have to click the
+// field again". Works purely structurally (by child-index path), so it
+// doesn't require every input to have a unique id — including inputs
+// inside dynamically repeated rows (schedule rows, industry stands, etc).
+const SELECTABLE_INPUT_TYPES = new Set(["text", "search", "url", "tel", "password"]);
+
+function getFocusPath(root, el) {
+  if (!root.contains(el)) return null;
+  const path = [];
+  let node = el;
+  while (node !== root) {
+    const parent = node.parentElement;
+    if (!parent) return null;
+    path.unshift(Array.prototype.indexOf.call(parent.children, node));
+    node = parent;
+  }
+  return path;
+}
+
+function getElementByPath(root, path) {
+  let node = root;
+  for (const idx of path) {
+    if (!node || !node.children || idx < 0 || idx >= node.children.length) return null;
+    node = node.children[idx];
+  }
+  return node;
+}
+
+function setHtmlPreservingFocus(el, html) {
+  const active = document.activeElement;
+  const path = active ? getFocusPath(el, active) : null;
+  let selStart = null, selEnd = null;
+  let needsCaretEndFallback = false;
+  if (path) {
+    const tag = active.tagName.toLowerCase();
+    const type = (active.type || "text").toLowerCase();
+    if (tag === "textarea" || SELECTABLE_INPUT_TYPES.has(type)) {
+      try { selStart = active.selectionStart; selEnd = active.selectionEnd; } catch (e) { needsCaretEndFallback = true; }
+    } else {
+      needsCaretEndFallback = true;
+    }
+  }
+
+  el.innerHTML = html;
+
+  if (path) {
+    const restored = getElementByPath(el, path);
+    if (restored && typeof restored.focus === "function") {
+      restored.focus();
+      if (selStart !== null && typeof restored.setSelectionRange === "function") {
+        try { restored.setSelectionRange(selStart, selEnd); } catch (e) { /* unsupported, ignore */ }
+      } else if (needsCaretEndFallback && "value" in restored && typeof restored.setSelectionRange === "function") {
+        const originalType = restored.type;
+        try {
+          restored.type = "text";
+          const len = restored.value.length;
+          restored.setSelectionRange(len, len);
+        } catch (e) { /* give up silently */ }
+        finally { restored.type = originalType; }
+      }
+    }
+  }
+}
+
+
+// ── Editable site content (contact info, industry, station description,
+// programme schedule) — admin can edit all of this via the "Edit Content"
+// tab. Defaults below match what was originally hardcoded in this file,
+// so the site works identically even before any content is ever saved.
+const DEFAULT_SCHEDULE_CONTENT = {
+  Basic: [
+    {
+      day: "Thursday 18th June",
+      rows: [
+        { time: "07:45", title: "Registration and coffee", sub: "Holst Auditorium", isBreak: true },
+        { time: "08:10", title: "Introduction", sub: "", isBreak: false },
+        { time: "08:30", title: "Essential and Extended Applications of HNUS", sub: "Lisa Orloff", isBreak: false },
+        { time: "09:00", title: "Coffee break", sub: "", isBreak: true },
+        { time: "09:10", title: "Head and Neck US Anatomy", sub: "Andrew McQueen", isBreak: false },
+        { time: "09:40", title: "US Physics and Image Artifacts", sub: "Fatemeh Makouei", isBreak: false },
+        { time: "10:00", title: "Knobology and systematic US exam — live demo", sub: "Tim Beale", isBreak: false },
+        { time: "10:30", title: "Hands-on (FHO1)", sub: "Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b", isBreak: false },
+        { time: "12:30", title: "Lunch", sub: "In front of Holst Auditorium", isBreak: true },
+        { time: "13:15", title: "Oral cavity, oropharynx and larynx", sub: "Merry E. Sebelik", isBreak: false },
+        { time: "13:45", title: "Thyroid ultrasound", sub: "Gitte Hvilsom", isBreak: false },
+        { time: "14:15", title: "Salivary glands", sub: "Rose Ngu", isBreak: false },
+        { time: "14:45", title: "Coffee break", sub: "", isBreak: true },
+        { time: "15:15", title: "Lymph nodes", sub: "Julian Künzel", isBreak: false },
+        { time: "15:45", title: "Lumps and bumps", sub: "Anders Rørbæk", isBreak: false },
+        { time: "16:15", title: "Break", sub: "", isBreak: true },
+        { time: "16:30", title: "Hands-on (FHO2)", sub: "Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b", isBreak: false },
+        { time: "19:00", title: "Course Dinner", sub: "Påfuglen, Tivoli Garden, Vesterbrogade 3", isBreak: true },
+      ]
+    },
+    {
+      day: "Friday 19th June",
+      rows: [
+        { time: "07:45", title: "Coffee and croissant", sub: "Holst Auditorium", isBreak: true },
+        { time: "08:15", title: "Multiparametric ultrasound and AI", sub: "Andrew McQueen", isBreak: false },
+        { time: "08:45", title: "Parathyroid", sub: "Merry E. Sebelik", isBreak: false },
+        { time: "09:00", title: "Pre- and perioperative US", sub: "Jacob Melchiors", isBreak: false },
+        { time: "09:30", title: "Coffee break", sub: "", isBreak: true },
+        { time: "09:45", title: "Fine needle and core needle biopsies", sub: "Tim Beale", isBreak: false },
+        { time: "10:15", title: "RFA and minimal invasive treatments", sub: "Lisa Orloff", isBreak: false },
+        { time: "10:45", title: "Recap – systematic HNUS", sub: "Anders Hammerstrøm", isBreak: false },
+        { time: "11:15", title: "Break", sub: "", isBreak: true },
+        { time: "11:30", title: "Hands-on (FHO3)", sub: "Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b — incl. US-guided interventions", isBreak: false },
+        { time: "12:40", title: "Lunch", sub: "In front of Holst Auditorium", isBreak: true },
+        { time: "13:20", title: "Hands-on (FHO4)", sub: "Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b — incl. US-guided interventions", isBreak: false },
+        { time: "14:30", title: "Round Table: How to set up a head and neck ultrasound practice", sub: "Chair: Mathias von Beckerath — Holst Auditorium", isBreak: false },
+        { time: "15:00", title: "Ultrasound in resource-limited settings", sub: "Merry E. Sebelik — Einer Lundgaard Auditorium", isBreak: false },
+        { time: "15:15", title: "Quiz winners and goodbye", sub: "", isBreak: true },
+      ]
+    },
+  ],
+  Advanced: [
+    {
+      day: "Thursday 18th June",
+      rows: [
+        { time: "07:45", title: "Registration and coffee", sub: "Holst Auditorium", isBreak: true },
+        { time: "08:10", title: "Introduction", sub: "", isBreak: false },
+        { time: "08:30", title: "Essential and Extended Applications of HNUS", sub: "Lisa Orloff", isBreak: false },
+        { time: "09:00", title: "Break out in different rooms", sub: "Lecture (AL1) at Nielsine Nielsen Auditorium", isBreak: true },
+        { time: "09:10", title: "Doppler, microflow imaging, and contrast-enhanced US", sub: "Julian Künzel", isBreak: false },
+        { time: "09:40", title: "Elastography", sub: "Gitta Madani", isBreak: false },
+        { time: "10:00", title: "Artificial intelligence", sub: "Andrew McQueen", isBreak: false },
+        { time: "10:20", title: "Break", sub: "Lecture (AL2) at Nielsine Nielsen Auditorium", isBreak: true },
+        { time: "10:40", title: "Oral cavity and oropharynx", sub: "Gitta Madani", isBreak: false },
+        { time: "11:10", title: "Ultrasound Evaluation of Swallowing", sub: "Joa Ma", isBreak: false },
+        { time: "11:30", title: "Larynx", sub: "Tim Beale", isBreak: false },
+        { time: "11:50", title: "Carotid ultrasound", sub: "Sannia Sjöstedt", isBreak: false },
+        { time: "12:05", title: "Parathyroid", sub: "Sanne Høxbroe", isBreak: false },
+        { time: "12:20", title: "Lunch", sub: "In front of Holst Auditorium", isBreak: true },
+        { time: "13:00", title: "Hands-on (AHO1)", sub: "Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b", isBreak: false },
+        { time: "14:30", title: "Coffee break", sub: "", isBreak: true },
+        { time: "15:00", title: "Hands-on (AHO2)", sub: "Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b", isBreak: false },
+        { time: "16:30", title: "Lecture (AL3) at Nielsine Nielsen Auditorium", sub: "", isBreak: true },
+        { time: "16:30", title: "RFA and MWA of benign thyroid nodules", sub: "Leonardo Rangel", isBreak: false },
+        { time: "17:15", title: "Ablation of malignant thyroid nodules", sub: "Lars Rolighed", isBreak: false },
+        { time: "17:45", title: "Ethanol ablation", sub: "Christoffer Holst Hahn", isBreak: false },
+        { time: "19:00", title: "Course Dinner", sub: "Påfuglen, Tivoli Garden, Vesterbrogade 3", isBreak: true },
+      ]
+    },
+    {
+      day: "Friday 19th June",
+      rows: [
+        { time: "07:45", title: "Coffee and croissant", sub: "Holst Auditorium", isBreak: true },
+        { time: "08:15", title: "Lecture (AL4) at Nielsine Nielsen Auditorium", sub: "", isBreak: true },
+        { time: "08:15", title: "Core needle biopsies", sub: "Tim Beale", isBreak: false },
+        { time: "08:30", title: "Live demonstration of RFA procedure (video)", sub: "Christoffer Holst Hahn & Mikkel Kaltoft", isBreak: false },
+        { time: "09:00", title: "Hands-on (AHO3)", sub: "Rooms 15.2.23, 15.2.25, 15.2.26 and 15.2.27b", isBreak: false },
+        { time: "11:30", title: "Nielsine Nielsen Auditorium", sub: "", isBreak: true },
+        { time: "11:30", title: "Salivary glands", sub: "Rose Ngu", isBreak: false },
+        { time: "12:00", title: "Lymph nodes", sub: "Julian Künzel", isBreak: false },
+        { time: "12:30", title: "Lunch", sub: "In front of Holst Auditorium", isBreak: true },
+        { time: "13:10", title: "Lecture (AL5) at Nielsine Nielsen Auditorium", sub: "", isBreak: true },
+        { time: "13:10", title: "Pediatric and vascular malformation", sub: "Mikkel Kaltoft", isBreak: false },
+        { time: "13:30", title: "Transoral US", sub: "Thomas Kjærgaard", isBreak: false },
+        { time: "13:45", title: "Pre- and perioperative US", sub: "Jacob Melchior", isBreak: false },
+        { time: "14:15", title: "Mapping the perforators in free flap planning", sub: "Ewa Migacz", isBreak: false },
+        { time: "14:30", title: "3D Ultrasound", sub: "Fatemeh Makouei", isBreak: false },
+        { time: "14:45", title: "Coffee break", sub: "", isBreak: true },
+        { time: "15:00", title: "Ultrasound in resource-limited settings", sub: "Merry E. Sebelik", isBreak: false },
+        { time: "15:15", title: "Quiz winners and goodbye", sub: "", isBreak: true },
+      ]
+    },
+  ]
+};
+const DEFAULT_SITE_CONTENT = {
+  contact: {
+    coordinatorPhone: "",
+    coordinatorEmail: "",
+    techPhone: "",
+    techEmail: "",
+  },
+  stationDesc: "",
+  industry: [1,2,3,4,5,6,7,8,9,10].map(n => ({ name: "Industry " + n, desc: "" })),
+  schedule: {
+    Basic: Object.assign({ title: "Fundamental Course", subtitle: "EFSUMB level 1–2 — 18–19 June 2027" }, DEFAULT_SCHEDULE_CONTENT.Basic ? { days: DEFAULT_SCHEDULE_CONTENT.Basic } : {}),
+    Advanced: Object.assign({ title: "Advanced Course", subtitle: "EFSUMB level 2–3 — 18–19 June 2027" }, DEFAULT_SCHEDULE_CONTENT.Advanced ? { days: DEFAULT_SCHEDULE_CONTENT.Advanced } : {}),
+  },
+};
+let SITE_CONTENT = JSON.parse(JSON.stringify(DEFAULT_SITE_CONTENT));
+
 
 // ── Participant/instructor distribution: fetch from backend on load ─
 // Falder tilbage til DEFAULT_DIST_CONFIG, hvis der ikke er sat en
@@ -2323,7 +2545,56 @@ function updateLoginHints() {
   if (adminInput) { const r = getRanges(); adminInput.placeholder = "Enter number, 1–" + r.instrEnd; adminInput.max = String(r.instrEnd); }
 }
 
+// ── Site content: fetch from backend on load ─────────────────────────
+// Falls back to DEFAULT_SITE_CONTENT if there's no TEST_WORKER_URL, or
+// if the fetch fails/is slow — the site always works, even offline.
+function loadSiteContent() {
+  if (!TEST_WORKER_URL) return;
+  fetch(`${TEST_WORKER_URL}/content`)
+    .then(r => r.json())
+    .then(data => {
+      if (data && typeof data === "object" && !data.error) {
+        SITE_CONTENT = mergeSiteContent(DEFAULT_SITE_CONTENT, data);
+        renderAllContent();
+      }
+    })
+    .catch(() => { /* keep defaults */ });
+}
+
+// Merges saved content over the defaults, so a partially-saved blob (or
+// content saved before a new field existed) never breaks the page.
+function mergeSiteContent(defaults, saved) {
+  function mergeLevel(defLevel, savedLevel) {
+    if (!savedLevel || !Array.isArray(savedLevel.days)) return defLevel;
+    return {
+      title: typeof savedLevel.title === "string" ? savedLevel.title : defLevel.title,
+      subtitle: typeof savedLevel.subtitle === "string" ? savedLevel.subtitle : defLevel.subtitle,
+      days: savedLevel.days,
+    };
+  }
+  return {
+    contact: Object.assign({}, defaults.contact, saved.contact || {}),
+    stationDesc: typeof saved.stationDesc === "string" ? saved.stationDesc : defaults.stationDesc,
+    industry: Array.isArray(saved.industry) && saved.industry.length === 10 ? saved.industry : defaults.industry,
+    schedule: {
+      Basic: mergeLevel(defaults.schedule.Basic, saved.schedule && saved.schedule.Basic),
+      Advanced: mergeLevel(defaults.schedule.Advanced, saved.schedule && saved.schedule.Advanced),
+    },
+  };
+}
+
+// Re-renders every part of the page that shows editable content, called
+// after content is loaded from the server or saved by an admin.
+function renderAllContent() {
+  renderContactPanel();
+  renderIndustry(true);
+  renderScheduleFromContent("Basic");
+  renderScheduleFromContent("Advanced");
+}
+
 loadDistConfig();
+renderAllContent();
+loadSiteContent();
 
 let testAnswers = {};
 let testEmail = "";
