@@ -929,6 +929,20 @@
   .content-accordion-chevron { font-size: 10px; color: var(--rh-muted); }
   .content-accordion-body { padding: 4px 12px 14px; background: var(--rh-gray); }
 
+  .content-color-picker { display: flex; gap: 8px; margin-bottom: 12px; }
+  .content-color-swatch {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent;
+  }
+  .content-color-swatch.selected { border-color: var(--rh-text); }
+
+  .content-undo-btn {
+    width: 100%; padding: 9px; margin-bottom: 14px; border: 2px solid var(--rh-border); border-radius: 8px;
+    background: #fff; color: var(--rh-blue); font-size: 12.5px; font-weight: bold; cursor: pointer;
+  }
+  .content-undo-btn:disabled { color: var(--rh-muted); border-color: var(--rh-border); cursor: not-allowed; opacity: .5; }
+  .content-undo-btn:not(:disabled):hover { background: var(--rh-blue-light); }
+
   .content-level-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
   .content-level-btn {
     flex: 1; text-align: center; padding: 9px; border: 2px solid var(--rh-border); border-radius: 8px;
@@ -997,15 +1011,8 @@
     <div class="login-sub">Enter your personal participant number to access your programme</div>
     <div class="login-field">
       <label for="participantNr">Your participant number</label>
-      <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" id="participantNr" placeholder="e.g. 42, 1102, 2007, 3001"
-             oninput="previewLogin()" onkeydown="if(event.key==='Enter')doLogin()">
-      <div class="login-field-hint">1–999 Basic · 1000–1999 Advanced · 2000–2999 Instructor · 3000–3999 Admin</div>
-    </div>
-    <div class="login-badge" id="loginBadge">
-      <div class="login-badge-info">
-        <div class="login-badge-role" id="loginBadgeRole"></div>
-        <div class="login-badge-detail" id="loginBadgeDetail"></div>
-      </div>
+      <input type="text" autocomplete="off" id="participantNr" placeholder="Enter your number"
+             oninput="onLoginInput()" onkeydown="if(event.key==='Enter')doLogin()">
     </div>
     <div class="login-error" id="loginError"></div>
     <div id="configLoadingNote" style="display:none;font-size:11.5px;color:var(--rh-muted);margin-top:8px;">Henter konfiguration…</div>
@@ -1330,6 +1337,7 @@ let editContentOpenItems = new Set(); // which accordion items (stations/industr
 function renderEditContentPanel() {
   if (!editContentDraft) {
     editContentDraft = JSON.parse(JSON.stringify(SITE_CONTENT));
+    editContentUndoStack = [];
   }
   const el = document.getElementById("editContentPanel");
   if (!el) return;
@@ -1338,7 +1346,12 @@ function renderEditContentPanel() {
     <div class="content-editor-tabs">
       <div class="content-editor-tab ${editContentSubTab === 'general' ? 'active' : ''}" onclick="switchEditContentSubTab('general')">General</div>
       <div class="content-editor-tab ${editContentSubTab === 'schedule' ? 'active' : ''}" onclick="switchEditContentSubTab('schedule')">Schedule</div>
+      <div class="content-editor-tab ${editContentSubTab === 'stations' ? 'active' : ''}" onclick="switchEditContentSubTab('stations')">Stations</div>
+      <div class="content-editor-tab ${editContentSubTab === 'industry' ? 'active' : ''}" onclick="switchEditContentSubTab('industry')">Industry</div>
     </div>
+    <button class="content-undo-btn" id="contentUndoBtn" onclick="undoContentChange()" ${editContentUndoStack.length === 0 ? "disabled" : ""}>
+      ↺ Undo last change ${editContentUndoStack.length > 0 ? "(" + editContentUndoStack.length + ")" : ""}
+    </button>
     <div id="editContentBody"></div>
     <button class="content-save-btn" onclick="saveContentChanges()">Save content</button>
     <div class="content-save-status ${editContentSaveIsError ? 'error' : 'ok'}">${escHtml(editContentSaveStatus)}</div>
@@ -1354,11 +1367,49 @@ function switchEditContentSubTab(tab) {
 function renderEditContentBody() {
   const el = document.getElementById("editContentBody");
   if (!el) return;
-  el.innerHTML = editContentSubTab === "general" ? renderEditGeneralHtml() : renderEditScheduleHtml();
+  el.innerHTML = currentEditContentHtml();
 }
 
 function rerenderEditContentBody() {
-  setHtmlPreservingFocus(document.getElementById("editContentBody"), editContentSubTab === "general" ? renderEditGeneralHtml() : renderEditScheduleHtml());
+  setHtmlPreservingFocus(document.getElementById("editContentBody"), currentEditContentHtml());
+  updateUndoButton();
+}
+
+function currentEditContentHtml() {
+  if (editContentSubTab === "general") return renderEditGeneralHtml();
+  if (editContentSubTab === "schedule") return renderEditScheduleHtml();
+  if (editContentSubTab === "stations") return renderEditStationsHtml();
+  if (editContentSubTab === "industry") return renderEditIndustryHtml();
+  return "";
+}
+
+// ── Undo ────────────────────────────────────────────────────────────
+// Snapshots are pushed before destructive actions (removing a day, row,
+// station, or time slot) so a mistake — like deleting a whole day — can
+// be reversed with one click. Capped so it can't grow unbounded during a
+// long editing session.
+let editContentUndoStack = [];
+const EDIT_CONTENT_UNDO_LIMIT = 20;
+
+function snapshotForUndo() {
+  editContentUndoStack.push(JSON.stringify(editContentDraft));
+  if (editContentUndoStack.length > EDIT_CONTENT_UNDO_LIMIT) editContentUndoStack.shift();
+  updateUndoButton();
+}
+
+function undoContentChange() {
+  if (editContentUndoStack.length === 0) return;
+  const prev = editContentUndoStack.pop();
+  editContentDraft = JSON.parse(prev);
+  rerenderEditContentBody();
+  updateUndoButton();
+}
+
+function updateUndoButton() {
+  const btn = document.getElementById("contentUndoBtn");
+  if (!btn) return;
+  btn.disabled = editContentUndoStack.length === 0;
+  btn.textContent = "↺ Undo last change" + (editContentUndoStack.length > 0 ? " (" + editContentUndoStack.length + ")" : "");
 }
 
 function renderEditGeneralHtml() {
@@ -1385,39 +1436,140 @@ function renderEditGeneralHtml() {
         <input type="text" value="${escHtml(c.techEmail)}" oninput="onEditContact('techEmail', this.value)">
       </div>
     </div>
+  `;
+}
 
-    <div class="content-section-label">Hands-on stations</div>
-    <div class="content-field-hint">Room and instructions for each individual station — click one to open it.</div>
-    ${["Basic", "Advanced"].map(level => `
-      <div class="content-accordion-group-label">${level}</div>
-      ${editContentDraft.stations[level].map((s, i) => {
-        const key = "station:" + level + ":" + i;
-        const isOpen = editContentOpenItems.has(key);
-        const dotColor = COLORS[i].main;
-        return `
-          <div class="content-accordion-item">
-            <div class="content-accordion-header" onclick="toggleEditAccordion('${key}')">
-              <span class="content-accordion-dot" style="background:${dotColor};"></span>
-              <span class="content-accordion-title">${escHtml(s.color)} station</span>
-              <span class="content-accordion-chevron">${isOpen ? "▲" : "▼"}</span>
-            </div>
-            ${isOpen ? `
-              <div class="content-accordion-body">
-                <div class="content-field">
-                  <label>Room</label>
-                  <input type="text" value="${escHtml(s.room)}" oninput="onEditStation('${level}',${i},'room',this.value)">
-                </div>
-                <div class="content-field">
-                  <label>Instructions</label>
-                  <textarea rows="3" placeholder="Shown on this station's card" oninput="onEditStation('${level}',${i},'instructions',this.value)">${escHtml(s.instructions)}</textarea>
+function onEditContact(key, val) { editContentDraft.contact[key] = val; }
+
+// ── Hands-on stations editor ──────────────────────────────────────────
+// Stations are fully flexible: add/remove any number, rename, recolour,
+// move to a different room, and edit their instructions. The rotation
+// time-slots (which clock times the level's hands-on sessions run at)
+// are edited separately below, and can be changed completely
+// independently of how many stations exist.
+let editStationsLevel = "Basic";
+
+function renderEditStationsHtml() {
+  const stations = editContentDraft.stations[editStationsLevel];
+  const slots = editContentDraft.rotationSlots[editStationsLevel];
+  return `
+    <div class="content-level-toggle">
+      <div class="content-level-btn ${editStationsLevel === 'Basic' ? 'active' : ''}" onclick="switchEditStationsLevel('Basic')">Basic</div>
+      <div class="content-level-btn ${editStationsLevel === 'Advanced' ? 'active' : ''}" onclick="switchEditStationsLevel('Advanced')">Advanced</div>
+    </div>
+
+    <div class="content-section-label">Stations</div>
+    <div class="content-field-hint">Each participant rotates through all of these in turn. Add, remove, rename, or move any of them — click one to open it.</div>
+    ${stations.map((s, i) => {
+      const key = "station:" + editStationsLevel + ":" + i;
+      const isOpen = editContentOpenItems.has(key);
+      const dotColor = COLORS[s.colorIdx % COLORS.length].main;
+      return `
+        <div class="content-accordion-item">
+          <div class="content-accordion-header" onclick="toggleEditAccordion('${key}')">
+            <span class="content-accordion-dot" style="background:${dotColor};"></span>
+            <span class="content-accordion-title">${escHtml(s.title)}</span>
+            <span class="content-accordion-chevron">${isOpen ? "▲" : "▼"}</span>
+          </div>
+          ${isOpen ? `
+            <div class="content-accordion-body">
+              <div class="content-field">
+                <label>Title</label>
+                <input type="text" value="${escHtml(s.title)}" oninput="onEditStation(${i},'title',this.value)">
+              </div>
+              <div class="content-field">
+                <label>Colour</label>
+                <div class="content-color-picker">
+                  ${COLORS.map((c, ci) => `
+                    <div class="content-color-swatch ${s.colorIdx === ci ? 'selected' : ''}" style="background:${c.main};" onclick="onEditStation(${i},'colorIdx',${ci})" title="${escHtml(c.farve)}"></div>
+                  `).join("")}
                 </div>
               </div>
-            ` : ""}
-          </div>
-        `;
-      }).join("")}
-    `).join("")}
+              <div class="content-field">
+                <label>Room</label>
+                <input type="text" value="${escHtml(s.room)}" oninput="onEditStation(${i},'room',this.value)">
+              </div>
+              <div class="content-field">
+                <label>Instructions</label>
+                <textarea rows="3" placeholder="Shown on this station's card" oninput="onEditStation(${i},'instructions',this.value)">${escHtml(s.instructions)}</textarea>
+              </div>
+              <button class="content-remove-row-btn" style="grid-column:unset;justify-self:stretch;width:100%;" onclick="removeStation(${i})">✕ Remove this station</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("")}
+    <button class="content-add-day-btn" onclick="addStation()">+ Add station</button>
 
+    <div class="content-section-label">Rotation time-slots</div>
+    <div class="content-field-hint">Which clock times ${escHtml(editStationsLevel)}'s hands-on sessions run at. Participants automatically cycle through the stations above across however many slots exist here — the two lists don't need to match in length.</div>
+    ${slots.map((slot, i) => `
+      <div class="content-row-edit" style="grid-template-columns: 1fr 1fr;">
+        <input type="text" placeholder="Date (e.g. 18 Jun)" value="${escHtml(slot.date)}" oninput="onEditSlot(${i},'date',this.value)">
+        <input type="text" placeholder="Block (e.g. HO1)" value="${escHtml(slot.block)}" oninput="onEditSlot(${i},'block',this.value)">
+        <input type="text" placeholder="Time (e.g. 10:30–11:00)" value="${escHtml(slot.tid)}" style="grid-column:1/3;" oninput="onEditSlot(${i},'tid',this.value)">
+        <button class="content-remove-row-btn" style="grid-column:1/3;" onclick="removeSlot(${i})">✕ Remove this time-slot</button>
+      </div>
+    `).join("")}
+    <button class="content-add-row-btn" onclick="addSlot()">+ Add time-slot</button>
+  `;
+}
+
+function switchEditStationsLevel(level) {
+  editStationsLevel = level;
+  rerenderEditContentBody();
+}
+
+function onEditStation(i, key, val) {
+  editContentDraft.stations[editStationsLevel][i][key] = val;
+  if (key === "colorIdx") rerenderEditContentBody();
+}
+
+function addStation() {
+  const n = editContentDraft.stations[editStationsLevel].length;
+  editContentDraft.stations[editStationsLevel].push({
+    title: "New station",
+    colorIdx: n % COLORS.length,
+    room: "",
+    instructions: "",
+  });
+  rerenderEditContentBody();
+}
+
+function removeStation(i) {
+  if (editContentDraft.stations[editStationsLevel].length <= 1) {
+    alert("There must be at least one station.");
+    return;
+  }
+  if (!confirm("Remove this station? Participants currently assigned to it will rotate through the remaining stations instead.")) return;
+  snapshotForUndo();
+  editContentDraft.stations[editStationsLevel].splice(i, 1);
+  rerenderEditContentBody();
+}
+
+function onEditSlot(i, key, val) {
+  editContentDraft.rotationSlots[editStationsLevel][i][key] = val;
+}
+
+function addSlot() {
+  const last = editContentDraft.rotationSlots[editStationsLevel].slice(-1)[0];
+  editContentDraft.rotationSlots[editStationsLevel].push({
+    date: last ? last.date : "",
+    block: last ? last.block : "",
+    tid: "",
+  });
+  rerenderEditContentBody();
+}
+
+function removeSlot(i) {
+  snapshotForUndo();
+  editContentDraft.rotationSlots[editStationsLevel].splice(i, 1);
+  rerenderEditContentBody();
+}
+
+// ── Industry editor ────────────────────────────────────────────────
+function renderEditIndustryHtml() {
+  return `
     <div class="content-section-label">Industry stands</div>
     ${editContentDraft.industry.map((s, i) => {
       const key = "industry:" + i;
@@ -1438,17 +1590,29 @@ function renderEditGeneralHtml() {
                 <label>Description</label>
                 <textarea rows="2" placeholder="Description" oninput="onEditIndustry(${i}, 'desc', this.value)">${escHtml(s.desc)}</textarea>
               </div>
+              <button class="content-remove-row-btn" style="grid-column:unset;justify-self:stretch;width:100%;" onclick="removeIndustry(${i})">✕ Remove this stand</button>
             </div>
           ` : ""}
         </div>
       `;
     }).join("")}
+    <button class="content-add-day-btn" onclick="addIndustry()">+ Add industry stand</button>
   `;
 }
 
-function onEditContact(key, val) { editContentDraft.contact[key] = val; }
-function onEditStation(level, i, key, val) { editContentDraft.stations[level][i][key] = val; }
 function onEditIndustry(i, key, val) { editContentDraft.industry[i][key] = val; }
+
+function addIndustry() {
+  editContentDraft.industry.push({ name: "New stand", desc: "" });
+  rerenderEditContentBody();
+}
+
+function removeIndustry(i) {
+  if (!confirm("Remove this industry stand?")) return;
+  snapshotForUndo();
+  editContentDraft.industry.splice(i, 1);
+  rerenderEditContentBody();
+}
 
 function toggleEditAccordion(key) {
   if (editContentOpenItems.has(key)) editContentOpenItems.delete(key);
@@ -1514,6 +1678,7 @@ function addScheduleRow(di) {
   rerenderEditContentBody();
 }
 function removeScheduleRow(di, ri) {
+  snapshotForUndo();
   editContentDraft.schedule[editScheduleLevel].days[di].rows.splice(ri, 1);
   rerenderEditContentBody();
 }
@@ -1523,6 +1688,7 @@ function addScheduleDay() {
 }
 function removeScheduleDay(di) {
   if (!confirm("Remove this whole day, including all its entries?")) return;
+  snapshotForUndo();
   editContentDraft.schedule[editScheduleLevel].days.splice(di, 1);
   rerenderEditContentBody();
 }
@@ -1531,9 +1697,11 @@ function resetEditContentState() {
   editContentDraft = null;
   editContentSubTab = "general";
   editScheduleLevel = "Basic";
+  editStationsLevel = "Basic";
   editContentSaveStatus = "";
   editContentSaveIsError = false;
   editContentOpenItems = new Set();
+  editContentUndoStack = [];
 }
 
 function saveContentChanges() {
@@ -1548,6 +1716,7 @@ function saveContentChanges() {
     renderAllContent();
     editContentSaveStatus = "Saved locally (simulated — no backend connected).";
     editContentSaveIsError = false;
+    editContentUndoStack = [];
     renderEditContentPanel();
     return;
   }
@@ -1564,6 +1733,7 @@ function saveContentChanges() {
       renderAllContent();
       editContentSaveStatus = "Saved — everyone will see the update the next time they open the app.";
       editContentSaveIsError = false;
+      editContentUndoStack = [];
       renderEditContentPanel();
     })
     .catch((err) => {
@@ -1690,21 +1860,25 @@ function getRanges() {
 }
 
 // Build the full rotation schedule for a participant group.
-// stationIndex (0–4) determines which colour they start on.
-// Each rotation slot they move to the next colour.
+// stationIndex determines which station they start on. Each rotation
+// slot they move to the next station, cycling through however many
+// stations this level currently has (not necessarily 5 — stations and
+// time slots can each be added/removed independently).
 function buildSchedule(stationIndex, level, subStandIdx) {
-  return ROTATION_SLOTS[level].map(function(slot, slotIdx) {
-    const colorIdx = (slotIdx + stationIndex) % 5;
-    const col = COLORS[colorIdx];
-    const roomIdx = colorIdx; // room is fixed per colour station
-    const stationInfo = SITE_CONTENT.stations[level][roomIdx];
-    const baseStand = STANDS[level][roomIdx];
+  const stations = SITE_CONTENT.stations[level];
+  const slots = SITE_CONTENT.rotationSlots[level];
+  const n = stations.length;
+  return slots.map(function(slot, slotIdx) {
+    const stationIdx2 = (slotIdx + stationIndex) % n;
+    const station = stations[stationIdx2];
+    const col = COLORS[station.colorIdx % COLORS.length];
     return Object.assign({}, col, {
+      farve:    station.title,
       tid:      slot.tid,
       date:     slot.date,
       block:    slot.block,
-      lokale:   stationInfo.room,
-      instructions: stationInfo.instructions,
+      lokale:   station.room,
+      instructions: station.instructions,
       stand:    "Stand " + (subStandIdx + 1),
     });
   });
@@ -1714,10 +1888,9 @@ function buildSchedule(stationIndex, level, subStandIdx) {
 // event — Basic and Advanced overlap in time on 19 Jun (both run
 // 13:30–14:30), so an instructor can never be assigned to both.
 // Within their level, they move to a new station at each new HO session
-// (block). Position-within-level cycles through the 5 stations (%5), so
-// however many instructors a level has, they spread as evenly as
-// possible across the 5 rooms — this works for any instructor count,
-// not just a multiple of 5.
+// (block). Position-within-level cycles through however many stations
+// this level has, so they spread as evenly as possible across the
+// rooms — this works for any instructor count and any station count.
 function getInstructorAssignment(nr) {
   const r = getRanges();
   let level, posInLevel;
@@ -1728,38 +1901,45 @@ function getInstructorAssignment(nr) {
     level = "Advanced";
     posInLevel = nr - (r.instrBasicEnd + 1);
   }
-  const baseColorIdx = posInLevel % 5;
+  const n = SITE_CONTENT.stations[level].length;
+  const baseColorIdx = posInLevel % n;
   return { level: level, baseColorIdx: baseColorIdx };
 }
 
 function buildInstructorSchedule(baseColorIdx, level) {
+  const stations = SITE_CONTENT.stations[level];
+  const slots = SITE_CONTENT.rotationSlots[level];
+  const n = stations.length;
   let blockIdx = -1;
   let lastBlock = null;
-  return ROTATION_SLOTS[level].map(function(slot) {
+  return slots.map(function(slot) {
     if (slot.block !== lastBlock) { blockIdx++; lastBlock = slot.block; }
-    const colorIdx = (baseColorIdx + blockIdx) % 5;
-    const col = COLORS[colorIdx];
-    const stationInfo = SITE_CONTENT.stations[level][colorIdx];
+    const stationIdx = (baseColorIdx + blockIdx) % n;
+    const station = stations[stationIdx];
+    const col = COLORS[station.colorIdx % COLORS.length];
     return Object.assign({}, col, {
+      farve:  station.title,
       tid:    slot.tid,
       date:   slot.date,
       block:  slot.block,
-      lokale: stationInfo.room,
-      instructions: stationInfo.instructions,
-      stand:  "All stands at " + col.farve + " station",
+      lokale: station.room,
+      instructions: station.instructions,
+      stand:  "All stands at " + station.title + " station",
     });
   });
 }
 
-// Splits a level (Basic or Advanced) into 5 station groups as evenly
-// as possible — works no matter how many participants the level has.
+// Splits a level (Basic or Advanced) into as many station groups as
+// there are stations for that level — works no matter how many
+// participants OR how many stations the level has.
 function getStationIndex(nr, level) {
   const r = getRanges();
   const offset = level === 'Basic' ? nr - r.basicStart : nr - r.advStart;
   const levelCount = level === 'Basic' ? DIST_CONFIG.basicParticipants : DIST_CONFIG.advancedParticipants;
-  const bounds = cumulativeBoundaries(splitEvenly(levelCount, 5));
-  for (let i = 0; i < 5; i++) if (offset >= bounds[i][0] && offset <= bounds[i][1]) return i;
-  return 4;
+  const stationCount = SITE_CONTENT.stations[level].length;
+  const bounds = cumulativeBoundaries(splitEvenly(levelCount, stationCount));
+  for (let i = 0; i < stationCount; i++) if (offset >= bounds[i][0] && offset <= bounds[i][1]) return i;
+  return stationCount - 1;
 }
 
 // Within a station group, which of the 5 sub-stands (0–4) this
@@ -1768,13 +1948,17 @@ function getSubStandIndex(nr, level) {
   const r = getRanges();
   const offset = level === 'Basic' ? nr - r.basicStart : nr - r.advStart;
   const levelCount = level === 'Basic' ? DIST_CONFIG.basicParticipants : DIST_CONFIG.advancedParticipants;
-  const stationSizes = splitEvenly(levelCount, 5);
+  const stationCount = SITE_CONTENT.stations[level].length;
+  const stationSizes = splitEvenly(levelCount, stationCount);
   const stationBounds = cumulativeBoundaries(stationSizes);
   const stationIdx = getStationIndex(nr, level);
   const posInGroup = offset - stationBounds[stationIdx][0];
-  const subBounds = cumulativeBoundaries(splitEvenly(stationSizes[stationIdx], 5));
-  for (let i = 0; i < 5; i++) if (posInGroup >= subBounds[i][0] && posInGroup <= subBounds[i][1]) return i;
-  return 4;
+  // Sub-stands (physical tables within one station's room) always split
+  // into up to 5, regardless of how many stations exist overall.
+  const subStandCount = Math.min(5, stationSizes[stationIdx]) || 1;
+  const subBounds = cumulativeBoundaries(splitEvenly(stationSizes[stationIdx], subStandCount));
+  for (let i = 0; i < subStandCount; i++) if (posInGroup >= subBounds[i][0] && posInGroup <= subBounds[i][1]) return i;
+  return subStandCount - 1;
 }
 
 // Sub-stand labels within each room (A–E)
@@ -1785,12 +1969,21 @@ let currentNr     = null;
 
 // ── Login logic ───────────────────────────────────────────────────────
 
-function getInfoFromNr(nr) {
+// Admin no longer logs in with a plain number — it must be prefixed with
+// "LO" (case-insensitive) as an extra layer of protection, e.g. "LO3005".
+// Participants and instructors are unaffected and still just type their
+// plain number.
+function getInfoFromNr(nr, isAdminCode) {
   const r = getRanges();
+  if (isAdminCode) {
+    if (nr >= r.adminStart && nr <= r.adminEnd) return { role: "Admin", niveau: null, icon: "🔑" };
+    return null; // an "LO"-prefixed number outside the admin range is invalid — never falls through to other roles
+  }
   if (nr >= r.basicStart && nr <= r.basicEnd) return { role: "Participant", niveau: "Basic",    icon: "🟡" };
   if (nr >= r.advStart   && nr <= r.advEnd)   return { role: "Participant", niveau: "Advanced", icon: "🔵" };
   if (nr >= r.instrStart && nr <= r.instrEnd) return { role: "Instructor",  niveau: null,       icon: "🎓" };
-  if (nr >= r.adminStart && nr <= r.adminEnd) return { role: "Admin",       niveau: null,       icon: "🔑" };
+  // Deliberately NOT checking the admin range here — a plain number can
+  // never grant admin access, only the "LO"-prefixed form can.
   return null;
 }
 
@@ -1798,34 +1991,36 @@ function maxValidNr() {
   return getRanges().adminEnd;
 }
 
-function previewLogin() {
-  const val = parseInt(document.getElementById("participantNr").value);
-  const badge = document.getElementById("loginBadge");
-  const error = document.getElementById("loginError");
-  error.textContent = "";
-  if (!val || val < 1 || val > maxValidNr()) { badge.classList.remove("visible"); return; }
-  const info = getInfoFromNr(val);
-  if (!info) { badge.classList.remove("visible"); return; }
-  badge.classList.add("visible");
-  document.getElementById("loginBadgeRole").textContent =
-    info.role + (info.niveau ? " · " + info.niveau : "");
-  document.getElementById("loginBadgeDetail").textContent =
-    "Participant #" + val +
-    (info.niveau ? " · " + (info.niveau === "Basic"
-      ? "Basic course (EFSUMB level 1)"
-      : "Advanced course (EFSUMB level 2–3)") : "");
+// Parses what was typed into either a plain participant/instructor
+// number, or an admin code ("LO" + number). Returns null if it matches
+// neither shape.
+function parseLoginCode(raw) {
+  const trimmed = (raw || "").trim();
+  const adminMatch = trimmed.match(/^[Ll][Oo](\d+)$/);
+  if (adminMatch) {
+    return { nr: parseInt(adminMatch[1], 10), isAdminCode: true };
+  }
+  if (/^\d+$/.test(trimmed)) {
+    return { nr: parseInt(trimmed, 10), isAdminCode: false };
+  }
+  return null;
+}
+
+function onLoginInput() {
+  document.getElementById("loginError").textContent = "";
 }
 
 function doLogin() {
-  const val = parseInt(document.getElementById("participantNr").value);
+  const raw = document.getElementById("participantNr").value;
   const error = document.getElementById("loginError");
-  const maxNr = maxValidNr();
-  if (!val || isNaN(val) || val < 1 || val > maxNr) {
-    error.textContent = "Please enter a valid number (1–999 Basic, 1000–1999 Advanced, 2000–2999 Instructor, 3000–3999 Admin).";
+  const parsed = parseLoginCode(raw);
+  if (!parsed) {
+    error.textContent = "Number not recognised.";
     return;
   }
-  const info = getInfoFromNr(val);
+  const info = getInfoFromNr(parsed.nr, parsed.isAdminCode);
   if (!info) { error.textContent = "Number not recognised."; return; }
+  const val = parsed.nr;
 
   currentNr     = val;
   currentRole   = info.role;
@@ -1876,7 +2071,6 @@ function goBackToLogin() {
   // Reset state
   currentNr = null;
   document.getElementById("participantNr").value = "";
-  document.getElementById("loginBadge").classList.remove("visible");
   document.getElementById("loginError").textContent = "";
   document.getElementById("loginScreen").style.display = "flex";
   // Clear any info strip we may have added
@@ -2560,10 +2754,20 @@ const DEFAULT_SITE_CONTENT = {
     techPhone: "",
     techEmail: "",
   },
+  // Each station has its own title (shown to everyone) separate from
+  // colorIdx (which of the 5 fixed visual palettes — dot/background/
+  // border colours — it uses). Stations can be freely added/removed;
+  // colorIdx just cycles through the palette (repeats if there are more
+  // than 5 stations).
   stations: {
-    Basic: COLORS.map((c, i) => ({ color: c.farve, room: ROOMS.Basic[i], instructions: "" })),
-    Advanced: COLORS.map((c, i) => ({ color: c.farve, room: ROOMS.Advanced[i], instructions: "" })),
+    Basic: COLORS.map((c, i) => ({ title: c.farve, colorIdx: i, room: ROOMS.Basic[i], instructions: "" })),
+    Advanced: COLORS.map((c, i) => ({ title: c.farve, colorIdx: i, room: ROOMS.Advanced[i], instructions: "" })),
   },
+  // The rotation time-slots each level's hands-on sessions run at. The
+  // rotation math cycles through however many stations exist, regardless
+  // of how many slots there are — so slots and stations can be edited
+  // completely independently.
+  rotationSlots: JSON.parse(JSON.stringify(ROTATION_SLOTS)),
   industry: [1,2,3,4,5,6,7,8,9,10].map(n => ({ name: "Industry " + n, desc: "" })),
   schedule: {
     Basic: Object.assign({ title: "Fundamental Course", subtitle: "EFSUMB level 1–2 — 18–19 June 2027" }, DEFAULT_SCHEDULE_CONTENT.Basic ? { days: DEFAULT_SCHEDULE_CONTENT.Basic } : {}),
@@ -2605,9 +2809,8 @@ function loadDistConfig() {
 }
 
 function updateLoginHints() {
-  const maxNr = maxValidNr();
-  const input = document.getElementById("participantNr");
-  if (input) { input.placeholder = "1 – " + maxNr; input.max = String(maxNr); }
+  // Deliberately doesn't show any numeric range here — the login field
+  // should never hint at which numbers map to which role.
   const adminInput = document.getElementById("adminSearchNr");
   if (adminInput) { const r = getRanges(); adminInput.placeholder = "Enter number, 1–" + r.instrEnd; adminInput.max = String(r.instrEnd); }
 }
@@ -2640,14 +2843,22 @@ function mergeSiteContent(defaults, saved) {
     };
   }
   function mergeStations(defStations, savedStations) {
-    if (!savedStations || !Array.isArray(savedStations) || savedStations.length !== 5) return defStations;
+    if (!savedStations || !Array.isArray(savedStations) || savedStations.length === 0) return defStations;
     return savedStations;
+  }
+  function mergeSlots(defSlots, savedSlots) {
+    if (!savedSlots || !Array.isArray(savedSlots) || savedSlots.length === 0) return defSlots;
+    return savedSlots;
   }
   return {
     contact: Object.assign({}, defaults.contact, saved.contact || {}),
     stations: {
       Basic: mergeStations(defaults.stations.Basic, saved.stations && saved.stations.Basic),
       Advanced: mergeStations(defaults.stations.Advanced, saved.stations && saved.stations.Advanced),
+    },
+    rotationSlots: {
+      Basic: mergeSlots(defaults.rotationSlots.Basic, saved.rotationSlots && saved.rotationSlots.Basic),
+      Advanced: mergeSlots(defaults.rotationSlots.Advanced, saved.rotationSlots && saved.rotationSlots.Advanced),
     },
     industry: Array.isArray(saved.industry) && saved.industry.length === 10 ? saved.industry : defaults.industry,
     schedule: {
